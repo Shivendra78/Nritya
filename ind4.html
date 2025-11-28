@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nritya Srishti Dance School - Find Your Rhythm, Express Your Soul</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS for dark theme and animations -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000;
+            color: #fff;
+        }
+
+        /* Custom scrollbar for aesthetics */
+        body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        body::-webkit-scrollbar-track {
+            background: #111827;
+            /* slate-900 */
+        }
+
+        body::-webkit-scrollbar-thumb {
+            background-color: #dc2626;
+            /* red-600 */
+            border-radius: 20px;
+        }
+
+        /* Keyframes for simple animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .logo-glow {
+            box-shadow: 0 0 15px rgba(220, 38, 38, 0.5);
+        }
+
+        .hero-bg {
+            background-image: url('photo1.jpg');
+            background-size: cover;
+            background-position: center;
+            /* background-position: top 10%; */
+        }
+    </style>
+</head>
+
+<body class="selection:bg-red-500 selection:text-white">
+    <div id="app" class="min-h-screen">
+        <!-- Navbar (will be manipulated by JS for scroll and mobile) -->
+        <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-transparent py-5">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between">
+                    <!-- Logo Section -->
+                    <div id="logo-link" class="flex items-center gap-2 cursor-pointer group">
+                        <div
+                            class="relative w-10 h-10 flex items-center justify-center bg-gradient-to-br from-red-600 to-orange-500 rounded-full logo-glow group-hover:scale-110 transition-transform">
+                            <i data-lucide="music" class="text-white w-5 h-5"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span
+                                class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-red-500 via-orange-400 to-yellow-500 tracking-wide">
+                                NRITYA SRISHTI
+                            </span>
+                            <span class="text-[10px] text-gray-400 tracking-[0.2em] uppercase">Dance School</span>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Menu -->
+                    <div class="hidden md:flex space-x-8" id="desktop-menu">
+                        <!-- Menu items injected by JS -->
+                    </div>
+
+                    <!-- Mobile Menu Button -->
+                    <div class="md:hidden">
+                        <button id="mobile-menu-button" class="text-gray-300 hover:text-white">
+                            <i data-lucide="menu" class="w-7 h-7" id="menu-icon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Dropdown -->
+            <div id="mobile-dropdown"
+                class="md:hidden bg-black/95 backdrop-blur-xl absolute top-full w-full border-b border-gray-800 hidden">
+                <div class="px-4 pt-2 pb-6 space-y-2">
+                    <!-- Mobile Menu items injected by JS -->
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="content-container">
+            <!-- Sections will be injected here -->
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-black border-t border-slate-900 py-12 text-center text-gray-500">
+            <div class="flex items-center justify-center gap-2 mb-6">
+                <div
+                    class="w-8 h-8 flex items-center justify-center bg-gradient-to-br from-red-600 to-orange-500 rounded-full">
+                    <i data-lucide="music" class="w-4 h-4"></i>
+                </div>
+                <span class="text-xl font-bold text-white">NRITYA SRISHTI</span>
+            </div>
+            <div class="flex justify-center space-x-6 mb-8">
+                <a href="https://www.instagram.com/srishti.pandey.9085?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank"
+                    class="p-3 rounded-full bg-slate-900 hover:bg-red-600 hover:text-white transition-all duration-300">
+                    <i data-lucide="instagram" class="w-5 h-5" ></i>
+                </a>
+                <a href="#"
+                    class="p-3 rounded-full bg-slate-900 hover:bg-red-600 hover:text-white transition-all duration-300">
+                    <i data-lucide="facebook" class="w-5 h-5"></i>
+                </a>
+                <a href="#"
+                    class="p-3 rounded-full bg-slate-900 hover:bg-red-600 hover:text-white transition-all duration-300">
+                    <i data-lucide="youtube" class="w-5 h-5"></i>
+                </a>
+            </div>
+            <p>&copy; @2025 Nritya Srishti Dance School. All rights reserved.</p>
+            <p class="text-sm mt-2">Designed with <i data-lucide="heart" class="inline w-3 h-3 text-red-500"></i> for
+                Dance</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- Core Application Logic & State ---
+
+        let activeSection = 'home';
+        let isMenuOpen = false;
+
+        const SECTIONS = ['Home', 'About', 'Classes', 'Gallery', 'Contact'];
+
+        // --- MANUAL GALLERY IMAGE LIST ---
+        // Edit this array to add or remove photos.
+        const GALLERY_IMAGES = [
+            // Your uploaded photos (ensure these filenames are in the same folder as this HTML file)
+            { src: "photo1.jpg", alt: "Dance Performance 1" },
+            { src: "photo2.jpg", alt: "Dance Performance 2" },
+            { src: "photo3.jpg", alt: "Dance Practice" },
+            { src: "photo5.jpg", alt: "Bollywood Performance" },
+            { src: "photo6.jpg", alt: "Kathak Pose" },
+            { src: "photo10.jpg", alt: "Group Dance" },
+            // Add more images here by adding new {src: 'filename.jpg', alt: 'Description'}
+            { src: "photo7.jpg", alt: "Classical Studio Shot" },
+            { src: "photo8.jpg", alt: "Modern Dance Rehearsal" }
+        ];
+
+        /**
+         * Displays a status message.
+         * @param {string} type 'success' or 'error'
+         * @param {string} message The message to display
+         */
+        function showFormStatus(type, message, targetId = 'form-status') {
+            const statusDiv = document.getElementById(targetId);
+            if (!statusDiv) return;
+
+            statusDiv.innerHTML = `<div class="p-4 rounded-xl text-center animate-fade-in ${type === 'success' ? 'bg-green-900/30 border border-green-500/30 text-green-400' :
+                    'bg-red-900/30 border border-red-500/30 text-red-400'
+                }">${message}</div>`;
+            statusDiv.classList.remove('hidden');
+
+            if (type === 'success') {
+                setTimeout(() => statusDiv.classList.add('hidden'), 5000);
+            }
+        }
+
+        /**
+         * Updates the active section and scrolls to the top.
+         * @param {string} section 
+         */
+        function navigateTo(section) {
+            activeSection = section;
+            renderApp();
+            // Close mobile menu
+            isMenuOpen = false;
+            document.getElementById('mobile-dropdown').classList.add('hidden');
+            document.getElementById('menu-icon').setAttribute('data-lucide', 'menu');
+            lucide.createIcons();
+
+            // Scroll to the top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Renders the main content based on the active section.
+         */
+        function renderApp() {
+            const container = document.getElementById('content-container');
+            container.innerHTML = '';
+
+            let html = '';
+            if (activeSection === 'home') {
+                html += Hero() + About() + Classes() + ContactForm();
+            } else if (activeSection === 'about') {
+                html += About() + ContactForm();
+            } else if (activeSection === 'classes') {
+                html += Classes() + ContactForm();
+            } else if (activeSection === 'gallery') {
+                html += Gallery();
+            } else if (activeSection === 'contact') {
+                html += ContactForm();
+            }
+
+            container.innerHTML = html;
+            // Re-render Lucide icons after DOM update
+            lucide.createIcons();
+            updateNavbarState();
+
+            // Attach specific section listeners
+            const contactForm = document.getElementById('contact-form');
+            if (contactForm) {
+                // Attach a simple submit handler that prevents the default action
+                // and instructs the user to use the mailto fallback.
+                contactForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    showFormStatus('success', 'Form data ready! Please use the "Open Email App" button to send your inquiry.', 'form-status');
+                });
+            }
+        }
+
+        /**
+         * Updates the desktop and mobile navigation menus.
+         */
+        function updateNavbarState() {
+            const menuHtml = SECTIONS.map(item => {
+                const section = item.toLowerCase();
+                const isActive = activeSection === section;
+                const desktopClass = `text-sm font-medium transition-colors duration-300 hover:text-orange-400 ${isActive ? 'text-red-500' : 'text-gray-300'
+                    }`;
+                const mobileClass = `block w-full text-left px-3 py-3 text-base font-medium rounded-md ${isActive
+                        ? 'bg-gradient-to-r from-red-900/50 to-transparent text-red-400'
+                        : 'text-gray-300 hover:bg-gray-800'
+                    }`;
+
+                return {
+                    desktop: `<button onclick="navigateTo('${section}')" class="${desktopClass}">${item}</button>`,
+                    mobile: `<button onclick="navigateTo('${section}')" class="${mobileClass}">${item}</button>`
+                };
+            });
+
+            document.getElementById('desktop-menu').innerHTML = menuHtml.map(h => h.desktop).join('');
+            document.getElementById('mobile-dropdown').querySelector('div').innerHTML = menuHtml.map(h => h.mobile).join('');
+        }
+
+        /**
+         * Toggles the mobile menu open/closed state.
+         */
+        function toggleMobileMenu() {
+            isMenuOpen = !isMenuOpen;
+            const dropdown = document.getElementById('mobile-dropdown');
+            const icon = document.getElementById('menu-icon');
+
+            if (isMenuOpen) {
+                dropdown.classList.remove('hidden');
+                icon.setAttribute('data-lucide', 'x');
+            } else {
+                dropdown.classList.add('hidden');
+                icon.setAttribute('data-lucide', 'menu');
+            }
+            lucide.createIcons();
+        }
+
+        /**
+         * Handles the scroll effect on the Navbar.
+         */
+        function handleScroll() {
+            const navbar = document.getElementById('navbar');
+            const scrolled = window.scrollY > 50;
+
+            if (scrolled) {
+                navbar.classList.add('bg-black/90', 'backdrop-blur-md', 'border-b', 'border-red-900/30', 'py-3');
+                navbar.classList.remove('bg-transparent', 'py-5');
+            } else {
+                navbar.classList.remove('bg-black/90', 'backdrop-blur-md', 'border-b', 'border-red-900/30', 'py-3');
+                navbar.classList.add('bg-transparent', 'py-5');
+            }
+        }
+
+        // --- Section HTML Templates ---
+
+        function Hero() {
+            return `
+                <div class="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
+                    <!-- Dynamic Background Elements -->
+                    <div class="absolute inset-0 hero-bg opacity-30"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent"></div>
+                    
+                    <!-- Content -->
+                    <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-16">
+                        <div class="inline-block mb-4 px-4 py-1 rounded-full bg-red-900/30 border border-red-500/30 text-red-400 text-sm font-semibold tracking-wider animate-fade-in-up">
+                            WELCOME TO NRITYA SRISHTI
+                        </div>
+                        <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight leading-tight">
+                            Find Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-400">Rhythm</span>,<br />
+                            Express Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-yellow-400">Soul</span>
+                        </h1>
+                        <p class="text-lg md:text-xl text-gray-300 mb-10 max-w-2xl mx-auto font-light">
+                            Join the premier dance academy where tradition meets innovation. 
+                            Whether you love classical forms or modern beats, we have a stage for you.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button 
+                                onclick="navigateTo('contact')"
+                                class="px-8 py-4 bg-gradient-to-r from-red-600 to-orange-600 rounded-full text-white font-bold text-lg shadow-[0_0_20px_rgba(220,38,38,0.4)] hover:shadow-[0_0_30px_rgba(220,38,38,0.6)] hover:scale-105 transition-all duration-300 flex items-center justify-center gap-2"
+                            >
+                                Book a Free Trial <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </button>
+                            <button 
+                                onclick="navigateTo('classes')"
+                                class="px-8 py-4 bg-transparent border border-gray-600 rounded-full text-white font-semibold text-lg hover:bg-white/10 transition-all duration-300"
+                            >
+                                Explore Classes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function About() {
+            return `
+                <div class="py-20 bg-black text-white relative">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="grid md:grid-cols-2 gap-16 items-center">
+                            <div class="relative">
+                                <div class="absolute -inset-4 bg-gradient-to-r from-red-600 to-orange-600 rounded-2xl opacity-30 blur-lg"></div>
+                                <img 
+                                    src="photo5.jpg" 
+                                    alt="Dance Class" 
+                                    class="relative rounded-2xl shadow-2xl w-full object-cover h-[500px]"
+                                />
+                            </div>
+                            <div>
+                                <h2 class="text-4xl font-bold mb-6 flex items-center gap-3">
+                                    About <span class="text-red-500">Us</span>
+                                </h2>
+                                <p class="text-gray-400 text-lg mb-6 leading-relaxed">
+                                    At <strong class="text-white">Nritya Srishti</strong>, we believe dance is more than just movement—it's a language. Founded with a passion for preserving cultural heritage while embracing contemporary styles, we offer a nurturing environment for dancers of all ages.
+                                </p>
+                                <div class="space-y-4">
+                                    ${[
+                    "Expert Choreographers with 10+ Years Experience",
+                    "State-of-the-art Dance Studio",
+                    "Annual Stage Shows & Competitions",
+                    "Personalized Attention for Every Student"
+                ].map((item) => `
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-6 h-6 rounded-full bg-red-900/50 flex items-center justify-center border border-red-500/50">
+                                                <i data-lucide="star" class="w-3 h-3 text-red-400"></i>
+                                            </div>
+                                            <span class="text-gray-300">${item}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function Classes() {
+            const classData = [
+                {
+                    title: "Kathak",
+                    desc: "Master the grace, footwork, and storytelling of ancient India.",
+                    img: "s1.png",
+                    
+                    level: "All Levels"
+                },
+                {
+                    title: "Semiclassical",
+                    desc: "A beautiful blend of classical grace with expressive, contemporary flair.",
+                    img: "photo9.jpg",
+                    level: "Intermediate"
+                },
+                {
+                    title: "Bollywood",
+                    desc: "High energy, drama, and the latest trending hook steps",
+                    img: "photo11.jpg",
+                    level: "Beginner Friendly"
+                },
+                {
+                    title: "Western Dance",
+                    desc: "Explore styles from contemporary to jazz, hip-hop, and freestyle.",
+                    img: "photo3.jpg",
+                    level: "All Levels"
+                },
+                {
+                    title: "Zumba",
+                    desc: "High-energy dance fitness with Latin rhythms and easy-to-follow moves.",
+                    img: "photo5.jpg",
+                    level: "Beginner Friendly"
+                },
+                {
+                    title: "Aerobics",
+                    desc: "Cardio-focused workouts to boost your stamina and overall fitness.",
+                    img: "photo6.jpg",
+                    level: "All Levels"
+                }
+            ];
+
+            return `
+                <div class="py-20 bg-gradient-to-b from-black to-slate-900 text-white">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="text-center mb-16">
+                            <h2 class="text-4xl font-bold mb-4">Our <span class="text-orange-500">Classes</span></h2>
+                            <p class="text-gray-400">Choose the style that moves you</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            ${classData.map((cls) => `
+                                <div class="group relative bg-slate-800 rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300 border border-slate-700 hover:border-red-500/50">
+                                    <div class="h-48 overflow-hidden">
+                                        <img src="${cls.img}" alt="${cls.title}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                                    </div>
+                                    <div class="p-6">
+                                        <div class="text-xs font-bold text-orange-400 mb-2 uppercase tracking-wider">${cls.level}</div>
+                                        <h3 class="text-xl font-bold mb-2">${cls.title}</h3>
+                                        <p class="text-gray-400 text-sm mb-4">${cls.desc}</p>
+                                        <button 
+                                            onclick="navigateTo('contact')"
+                                            class="w-full py-2 rounded-lg bg-slate-700 group-hover:bg-red-600 text-white font-medium transition-colors"
+                                        >
+                                            Join Now
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function Gallery() {
+            const photos = GALLERY_IMAGES; // Use the manually managed array
+
+            // Dynamic number of columns based on screen size (2 on mobile, 3 on tablet, 4 on desktop)
+            const gridClasses = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4";
+
+            return `
+                <div class="pt-32 pb-20 px-4 max-w-7xl mx-auto text-center animate-fade-in min-h-screen">
+                    <h2 class="text-4xl font-bold mb-4">Our <span class="text-orange-500">Moments</span></h2>
+                    <p class="text-gray-400 mb-8">
+                        A collection of our best work and moments from the academy. Add or remove images in the code's GALLERY_IMAGES array.
+                    </p>
+
+                    <!-- Gallery Grid -->
+                    <div class="${gridClasses}">
+                        ${photos.map((photo) => `
+                            <div class="aspect-square bg-slate-800 rounded-xl overflow-hidden relative group">
+                                <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                    <span class="text-white font-bold tracking-widest text-xs uppercase">${photo.alt || 'View'}</span>
+                                </div>
+                                <img 
+                                    src="${photo.src}" 
+                                    alt="${photo.alt || 'Gallery Photo'}" 
+                                    class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                    onerror="this.onerror=null;this.src='https://placehold.co/800x800/1e293b/FFF?text=Image+Missing'; this.alt='Error loading image (check file name!)';"
+                                />
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function ContactForm() {
+            const getMailtoLink = () => {
+                const name = document.getElementById('name')?.value || '';
+                const phone = document.getElementById('phone')?.value || '';
+                const style = document.getElementById('danceStyle')?.value || '';
+                const message = document.getElementById('message')?.value || '';
+
+                const subject = encodeURIComponent(`Inquiry for Dance Classes - ${name}`);
+                const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}\nDance Style: ${style}\nMessage: ${message}`);
+                return `mailto:contact@nrityasrishti.com?subject=${subject}&body=${body}`;
+            };
+
+            return `
+                <div class="py-20 bg-black text-white relative overflow-hidden">
+                    <!-- Decorative blobs -->
+                    <div class="absolute top-0 right-0 w-96 h-96 bg-red-600/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                    <div class="absolute bottom-0 left-0 w-96 h-96 bg-orange-600/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+
+                    <div class="max-w-4xl mx-auto px-4 relative z-10">
+                        <div class="text-center mb-12">
+                            <h2 class="text-4xl font-bold mb-4">Get in <span class="text-red-500">Touch</span></h2>
+                            <p class="text-gray-400">Start your dance journey with us today.</p>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-8 mb-12">
+                            <div class="bg-slate-900/50 p-6 rounded-2xl border border-slate-800 text-center hover:border-red-500/50 transition-colors">
+                                <i data-lucide="phone" class="w-8 h-8 text-red-500 mx-auto mb-4"></i>
+                                <h3 class="font-bold mb-2">Call Us</h3>
+                                <p class="text-gray-400 text-sm">+91 9649937569 </p>
+                            </div>
+                            <div class="bg-slate-900/50 p-6 rounded-2xl border border-slate-800 text-center hover:border-red-500/50 transition-colors">
+                                <i data-lucide="mail" class="w-8 h-8 text-orange-500 mx-auto mb-4"></i>
+                                <h3 class="font-bold mb-2">Email Us</h3>
+                                <p class="text-gray-400 text-sm">contact@nrityasrishti.com</p>
+                            </div>
+                            <div class="bg-slate-900/50 p-6 rounded-2xl border border-slate-800 text-center hover:border-red-500/50 transition-colors">
+                                <i data-lucide="map-pin" class="w-8 h-8 text-red-500 mx-auto mb-4"></i>
+                                <h3 class="font-bold mb-2">Visit Studio</h3>
+                                <p class="text-gray-400 text-sm">123, Art Street, City Center</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl">
+                            <form id="contact-form" class="space-y-6">
+                                <div class="grid md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label for="name" class="block text-sm font-medium text-gray-400 mb-2">Your Name</label>
+                                        <div class="relative">
+                                            <i data-lucide="user" class="absolute left-3 top-3.5 text-gray-500 w-5 h-5"></i>
+                                            <input 
+                                                type="text" 
+                                                name="name" 
+                                                id="name"
+                                                required
+                                                class="w-full bg-slate-950 border border-slate-700 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
+                                                placeholder="Shivam pandey"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label for="phone" class="block text-sm font-medium text-gray-400 mb-2">Phone Number</label>
+                                        <div class="relative">
+                                            <i data-lucide="phone" class="absolute left-3 top-3.5 text-gray-500 w-5 h-5"></i>
+                                            <input 
+                                                type="tel" 
+                                                name="phone"
+                                                id="phone"
+                                                required
+                                                class="w-full bg-slate-950 border border-slate-700 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
+                                                placeholder="+91 98765 43210"
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="email" class="block text-sm font-medium text-gray-400 mb-2">Email Address</label>
+                                    <div class="relative">
+                                        <i data-lucide="mail" class="absolute left-3 top-3.5 text-gray-500 w-5 h-5"></i>
+                                        <input 
+                                            type="email" 
+                                            name="email"
+                                            id="email"
+                                            required
+                                            class="w-full bg-slate-950 border border-slate-700 rounded-xl py-3 pl-10 pr-4 text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
+                                            placeholder="shivam@example.com"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="danceStyle" class="block text-sm font-medium text-gray-400 mb-2">Interested In</label>
+                                    <select 
+                                        name="danceStyle"
+                                        id="danceStyle"
+                                        class="w-full bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
+                                    >
+                                        <option>Kathak</option>
+                                        <option>Semiclassical</option>
+                                        <option>Bollywood</option>
+                                        <option>Western Dance</option>
+                                        <option>Zumba</option>
+                                        <option>Aerobics</option>
+                                        <option>Other / General Inquiry</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="message" class="block text-sm font-medium text-gray-400 mb-2">Message</label>
+                                    <textarea 
+                                        name="message"
+                                        id="message"
+                                        rows="4"
+                                        class="w-full bg-slate-950 border border-slate-700 rounded-xl py-3 px-4 text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-colors"
+                                        placeholder="Tell us about your dance experience or specific queries..."
+                                    ></textarea>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row gap-4 pt-4">
+                                    <button 
+                                        type="submit"
+                                        id="submit-button"
+                                        class="flex-1 bg-gradient-to-r from-red-600 to-orange-600 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-red-900/40 hover:-translate-y-1 transition-all disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center gap-2"
+                                    >
+                                        (Click 'Open Email App')
+                                    </button>
+                                    
+                                    <!-- Fallback for direct email (This is the primary way the form works now) -->
+                                    <a 
+                                        id="email-fallback-link"
+                                        href="javascript:void(0);"
+                                        onclick="this.href = getMailtoLink();"
+                                        class="flex-1 bg-slate-800 text-gray-300 font-bold py-4 rounded-xl border border-slate-700 hover:bg-slate-700 hover:text-white transition-all flex justify-center items-center gap-2"
+                                    >
+                                        Open Email App <i data-lucide="mail" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+
+                                <div id="form-status" class="hidden">
+                                    <!-- Status message injected here -->
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Event Listeners and Initializers ---
+
+        window.onload = function () {
+            // 1. Attach DOM Event Listeners
+            document.getElementById('logo-link').addEventListener('click', () => navigateTo('home'));
+            document.getElementById('mobile-menu-button').addEventListener('click', toggleMobileMenu);
+            window.addEventListener('scroll', handleScroll);
+
+            // 2. Initial Render
+            updateNavbarState();
+            renderApp();
+        };
+
+        // Function to generate the mailto link, globally available
+        window.getMailtoLink = () => {
+            const name = document.getElementById('name')?.value || '';
+            const phone = document.getElementById('phone')?.value || '';
+            const style = document.getElementById('danceStyle')?.value || '';
+            const message = document.getElementById('message')?.value || '';
+
+            const subject = encodeURIComponent(`Inquiry for Dance Classes - ${name}`);
+            const body = encodeURIComponent(`Name: ${name}\nPhone: ${phone}\nDance Style: ${style}\nMessage: ${message}`);
+            return `mailto:contact@nrityasrishti.com?subject=${subject}&body=${body}`;
+        };
+
+        // Make functions globally available for inline HTML events
+        window.navigateTo = navigateTo;
+    </script>
+</body>
+
+</html>
